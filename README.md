@@ -12,12 +12,19 @@ Tài liệu này mô tả **quy trình nghiên cứu chi tiết** nhằm trả l
 Quy trình nghiên cứu tổng thể được xây dựng theo các bước sau:
 
 B1. Chuẩn bị dữ liệu & tiền xử lý
+
 B2. Xây dựng tập đặc trưng cho phân cụm
+
 B3. Thực hiện phân cụm (nhiều thuật toán – nhiều tiêu chí)
+
 B4. Đánh giá & lựa chọn cấu hình phân cụm tối ưu
+
 B5. Xây dựng danh mục đầu tư theo Markowitz
+
 B6. So sánh hiệu quả các chiến lược danh mục
+
 B7. Phân tích theo thời gian & mức độ ổn định
+
 B8. Kiểm tra overfitting & khả năng ứng dụng thực tiễn
 
 
