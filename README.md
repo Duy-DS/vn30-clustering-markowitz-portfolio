@@ -23,11 +23,6 @@ B5. Xây dựng danh mục đầu tư theo Markowitz
 
 B6. So sánh hiệu quả các chiến lược danh mục
 
-B7. Phân tích theo thời gian & mức độ ổn định
-
-B8. Kiểm tra overfitting & khả năng ứng dụng thực tiễn
-
-
 Mỗi bước trong quy trình sẽ tạo ra các kết quả trung gian giúp trả lời trực tiếp một hoặc nhiều câu hỏi nghiên cứu.
 
 ---
@@ -35,10 +30,10 @@ Mỗi bước trong quy trình sẽ tạo ra các kết quả trung gian giúp t
 ## 2. Bước 1 – Chuẩn bị dữ liệu và tiền xử lý
 
 ### 2.1. Dữ liệu cần chuẩn bị
-- Giá đóng cửa điều chỉnh (Adjusted Close) của các cổ phiếu thuộc VN30
-- Giai đoạn: 01/2020 – 12/2025
+- Giá đóng cửa điều chỉnh của các cổ phiếu thuộc VN30
+- Giai đoạn: 01/2020 – 30/11/2025
 - Tần suất: dữ liệu ngày (daily)
-- Thông tin ngành của từng cổ phiếu (dùng cho phân tích hậu nghiệm)
+- Thông tin ngành của từng cổ phiếu.
 
 ### 2.2. Tiền xử lý dữ liệu
 - Tính lợi suất: simple return hoặc log return
@@ -78,12 +73,11 @@ Thay vì phân cụm trực tiếp trên giá cổ phiếu, nghiên cứu sử d
 
 ---
 
-## 4. Bước 3 – Thực hiện phân cụm (Data Mining Core)
+## 4. Bước 3 – Thực hiện phân cụm
 
 ### 4.1. Các thuật toán phân cụm sử dụng
-- K-Means (số cụm k từ 2 đến 8)
-- Hierarchical Clustering (Ward linkage)
-- DBSCAN (tối ưu tham số eps và min_samples)
+- K-Means (số cụm k từ 2 đến 9)
+- Hierarchical Clustering
 
 ### 4.2. Đánh giá chất lượng phân cụm
 - Silhouette Score
@@ -102,8 +96,8 @@ Thay vì phân cụm trực tiếp trên giá cổ phiếu, nghiên cứu sử d
 ## 5. Bước 4 – Đánh giá ý nghĩa đầu tư của các cụm
 
 ### 5.1. Phân tích tương quan
-- Tương quan trung bình trong cụm (Intra-cluster correlation)
-- Tương quan trung bình giữa các cụm (Inter-cluster correlation)
+- Tương quan trung bình trong cụm
+- Tương quan trung bình giữa các cụm
 
 ### 5.2. Phân tích ngành
 - Tỷ lệ cổ phiếu cùng ngành trong mỗi cụm
