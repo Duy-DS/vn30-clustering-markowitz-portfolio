@@ -1,0 +1,29 @@
+project: VCM25
+optimization:
+  trading_days_per_year: 252
+  risk_free_rate_annual: 0.0
+  constraints:
+    long_only: true
+    min_weight: 0.0
+    max_weight: 1.0
+    sum_weights: 1.0
+  strategies:
+    gmv_defensive:
+      objective: minimize_variance
+      description: Global Minimum Variance (GMV) Defensive Portfolio
+    max_sharpe_aggressive:
+      objective: maximize_sharpe
+      target_return_annual: 0.14
+      description: Max Sharpe / Target Return Aggressive Portfolio
+    equal_weight:
+      objective: equal_weight
+      description: Equal-Weight 1/N Benchmark
+
+rolling_backtest:
+  estimation_window_days: 500
+  rebalance_frequency_days: 20
+  transaction_cost_bps: 0.0
+  benchmarks:
+    - Equal-Weight
+    - VNINDEX
+    - VN30
