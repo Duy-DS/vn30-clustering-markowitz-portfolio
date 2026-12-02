@@ -129,3 +129,4 @@ def validate_weights(
     if not np.isclose(arr.sum(), 1.0, atol=atol):
         raise ValueError(f"Portfolio weights must sum to 1.0, got {arr.sum():.6f}.")
     return np.clip(arr, 0.0, None)
+

@@ -13,3 +13,4 @@ Dự án khảo sát 5 kịch bản đặc trưng (`F1`–`F5`) cho bài toán p
 ## Hệ quả
 - Triệt tiêu *look-ahead bias* vốn xuất hiện trong kiểm định tĩnh (*In-sample static backtest*).
 - Tách rời các tham số thực nghiệm vào `configs/clustering_scenarios.yaml` và `configs/backtest_config.yaml`.
+

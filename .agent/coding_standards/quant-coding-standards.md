@@ -9,3 +9,4 @@
 3. **Tái lập Thực nghiệm (*Reproducibility*):**
    - Đặt cố định `random_state = 42` cho các thuật toán ngẫu nhiên (K-Means, PCA).
    - Mọi biểu đồ xuất ra `outputs/figures/` dùng độ phân giải `dpi=300` và tên file `snake_case` tiếng Anh.
+

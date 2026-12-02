@@ -172,3 +172,4 @@ def plot_equity_curves(
     fig.savefig(out, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
     return out
+

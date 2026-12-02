@@ -43,3 +43,4 @@ Theo log kiểm định thực tế tại `vn30-ver1/reports/preprocess/preproce
 - `return_matrix_clean.csv`: Ma trận lợi suất log ngày $r_{t,i} = \ln(P_{t,i} / P_{t-1,i})$ kích thước $(1435 \times 29)$.
 - `cov_matrix.csv` & `corr_matrix.csv`: Ma trận hiệp phương sai và tương quan Pearson $(29 \times 29)$.
 - `distance_matrix.csv`: Ma trận khoảng cách dựa trên tương quan $d_{ij} = \sqrt{2(1 - \rho_{ij})}$ hoặc $1 - |\rho_{ij}|$.
+

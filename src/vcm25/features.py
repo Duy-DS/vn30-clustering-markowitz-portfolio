@@ -188,3 +188,4 @@ def compute_f5_combined_features(
             }
         )
     return pd.DataFrame(rows).set_index("symbol")
+

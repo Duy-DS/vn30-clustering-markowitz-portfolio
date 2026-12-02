@@ -133,3 +133,4 @@ def fetch_vnstock_ohlcv(
     combined = pd.concat(frames, ignore_index=True)
     combined["time"] = pd.to_datetime(combined["time"])
     return combined.sort_values(["symbol", "time"]).reset_index(drop=True)
+

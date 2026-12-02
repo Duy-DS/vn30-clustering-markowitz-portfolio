@@ -34,3 +34,4 @@
 1. **Zero Look-Ahead Bias:** Mọi phép tính đặc trưng (chuẩn hóa Z-score, ma trận hiệp phương sai, tâm cụm, tỷ trọng Markowitz) trong backtest cuốn chiếu phải chỉ sử dụng dữ liệu trong cửa sổ quá khứ $[t - W, t)$.
 2. **Tách biệt Cấu hình & Mã nguồn:** Không hardcode danh sách mã cổ phiếu, cửa sổ thời gian hay tham số tối ưu trong `src/vcm25/`; đọc từ `configs/*.yaml`.
 3. **Kiểm chứng Trước & Sau Tái cấu trúc:** Mọi thay đổi trong `src/vcm25/` phải vượt qua `pytest` và đối chiếu khớp số liệu baseline trên kịch bản **F5 ($k=4$, 29 mã)** và **Rolling Backtest (500d/20d)**.
+

@@ -1,10 +1,10 @@
-"""Markowitz Mean-Variance portfolio optimization solvers using CVXPY for VCM25."""
+"""Markowitz Mean-Variance portfolio optimization solvers for VCM25."""
 
 from __future__ import annotations
 
-import cvxpy as cp
 import numpy as np
 import pandas as pd
+from scipy.optimize import minimize
 
 from vcm25.contracts import validate_weights
 
@@ -32,18 +32,25 @@ def equal_weight_portfolio(n_assets: int) -> np.ndarray:
     return np.full(n_assets, 1.0 / n_assets, dtype=float)
 
 
-def _build_base_constraints(
-    w: cp.Variable,
+def _build_slsqp_constraints(
     cluster_ids: np.ndarray | None = None,
     cluster_caps: dict[int, float] | None = None,
-) -> list[cp.Constraint]:
-    """Build standard long-only, full-investment, and optional cluster cap constraints."""
-    constraints: list[cp.Constraint] = [cp.sum(w) == 1.0, w >= 0.0]
+) -> list[dict[str, object]]:
+    """Build SLSQP equality/inequality constraints for full investment and cluster caps."""
+    constraints: list[dict[str, object]] = [
+        {"type": "eq", "fun": lambda w: float(np.sum(w) - 1.0)},
+    ]
     if cluster_ids is not None and cluster_caps:
+        c_arr = np.asarray(cluster_ids)
         for cid, cap in cluster_caps.items():
-            mask = np.asarray(cluster_ids) == cid
+            mask = c_arr == cid
             if mask.any():
-                constraints.append(cp.sum(w[mask]) <= float(cap))
+                constraints.append(
+                    {
+                        "type": "ineq",
+                        "fun": lambda w, m=mask, c=float(cap): float(c - np.sum(w[m])),
+                    }
+                )
     return constraints
 
 
@@ -67,19 +74,23 @@ def solve_gmv_portfolio(
     """
     Sigma = _ensure_psd(np.asarray(cov_matrix, dtype=float))
     n = Sigma.shape[0]
-    w = cp.Variable(n)
-    objective = cp.Minimize(cp.quad_form(w, Sigma))
-    constraints = _build_base_constraints(w, cluster_ids, cluster_caps)
+    w0 = equal_weight_portfolio(n)
+    bounds = [(0.0, 1.0)] * n
+    constraints = _build_slsqp_constraints(cluster_ids, cluster_caps)
 
-    prob = cp.Problem(objective, constraints)
-    try:
-        prob.solve(solver=cp.SCS, verbose=False)
-    except cp.SolverError:
-        prob.solve(verbose=False)
+    res = minimize(
+        lambda w: float(w @ Sigma @ w),
+        w0,
+        jac=lambda w: 2.0 * (Sigma @ w),
+        method="SLSQP",
+        bounds=bounds,
+        constraints=constraints,
+        options={"ftol": 1e-10, "maxiter": 500},
+    )
 
-    if w.value is None or prob.status not in ("optimal", "optimal_inaccurate"):
-        return equal_weight_portfolio(n)
-    return validate_weights(w.value)
+    if not res.success or res.x is None:
+        return w0
+    return validate_weights(res.x)
 
 
 def solve_target_return_portfolio(
@@ -107,21 +118,26 @@ def solve_target_return_portfolio(
     mu_arr = np.asarray(mu, dtype=float).ravel()
     Sigma = _ensure_psd(np.asarray(cov_matrix, dtype=float))
     n = len(mu_arr)
+    w0 = equal_weight_portfolio(n)
+    bounds = [(0.0, 1.0)] * n
+    constraints = _build_slsqp_constraints(cluster_ids, cluster_caps)
+    constraints.append(
+        {"type": "ineq", "fun": lambda w: float(mu_arr @ w - float(target_daily_return))}
+    )
 
-    w = cp.Variable(n)
-    objective = cp.Minimize(cp.quad_form(w, Sigma))
-    constraints = _build_base_constraints(w, cluster_ids, cluster_caps)
-    constraints.append(mu_arr @ w >= float(target_daily_return))
+    res = minimize(
+        lambda w: float(w @ Sigma @ w),
+        w0,
+        jac=lambda w: 2.0 * (Sigma @ w),
+        method="SLSQP",
+        bounds=bounds,
+        constraints=constraints,
+        options={"ftol": 1e-10, "maxiter": 500},
+    )
 
-    prob = cp.Problem(objective, constraints)
-    try:
-        prob.solve(solver=cp.SCS, verbose=False)
-    except cp.SolverError:
-        prob.solve(verbose=False)
-
-    if w.value is None or prob.status not in ("optimal", "optimal_inaccurate"):
+    if not res.success or res.x is None:
         return solve_gmv_portfolio(Sigma, cluster_ids=cluster_ids, cluster_caps=cluster_caps)
-    return validate_weights(w.value)
+    return validate_weights(res.x)
 
 
 def solve_max_sharpe_portfolio(
@@ -131,7 +147,7 @@ def solve_max_sharpe_portfolio(
     cluster_ids: np.ndarray | None = None,
     cluster_caps: dict[int, float] | None = None,
 ) -> np.ndarray:
-    """Solve Maximum Sharpe Ratio portfolio via Charnes-Cooper convex transformation.
+    """Solve Maximum Sharpe Ratio portfolio subject to long-only and full-investment constraints.
 
     Args:
         mu: Expected daily return vector of shape ``(N,)``.
@@ -143,40 +159,30 @@ def solve_max_sharpe_portfolio(
     Returns:
         Validated optimal weight array of shape ``(N,)``.
     """
-    mu_arr = np.asarray(mu, dtype=float).ravel() - float(risk_free_daily)
+    mu_excess = np.asarray(mu, dtype=float).ravel() - float(risk_free_daily)
     Sigma = _ensure_psd(np.asarray(cov_matrix, dtype=float))
-    n = len(mu_arr)
+    n = len(mu_excess)
 
-    if (mu_arr <= 0).all():
+    if (mu_excess <= 0).all():
         return solve_gmv_portfolio(Sigma, cluster_ids=cluster_ids, cluster_caps=cluster_caps)
 
-    y = cp.Variable(n)
-    kappa = cp.Variable(nonneg=True)
-    constraints: list[cp.Constraint] = [
-        mu_arr @ y == 1.0,
-        cp.sum(y) == kappa,
-        y >= 0.0,
-        kappa >= 1e-8,
-    ]
-    if cluster_ids is not None and cluster_caps:
-        for cid, cap in cluster_caps.items():
-            mask = np.asarray(cluster_ids) == cid
-            if mask.any():
-                constraints.append(cp.sum(y[mask]) <= float(cap) * kappa)
+    w0 = equal_weight_portfolio(n)
+    bounds = [(0.0, 1.0)] * n
+    constraints = _build_slsqp_constraints(cluster_ids, cluster_caps)
 
-    prob = cp.Problem(cp.Minimize(cp.quad_form(y, Sigma)), constraints)
-    try:
-        prob.solve(solver=cp.SCS, verbose=False)
-    except cp.SolverError:
-        prob.solve(verbose=False)
+    def neg_sharpe(w: np.ndarray) -> float:
+        vol = float(np.sqrt(max(float(w @ Sigma @ w), 1e-12)))
+        return -float(mu_excess @ w) / vol
 
-    if (
-        y.value is None
-        or kappa.value is None
-        or kappa.value <= 1e-8
-        or prob.status not in ("optimal", "optimal_inaccurate")
-    ):
+    res = minimize(
+        neg_sharpe,
+        w0,
+        method="SLSQP",
+        bounds=bounds,
+        constraints=constraints,
+        options={"ftol": 1e-10, "maxiter": 500},
+    )
+
+    if not res.success or res.x is None:
         return solve_gmv_portfolio(Sigma, cluster_ids=cluster_ids, cluster_caps=cluster_caps)
-
-    weights = np.asarray(y.value, dtype=float) / float(kappa.value)
-    return validate_weights(weights)
+    return validate_weights(res.x)

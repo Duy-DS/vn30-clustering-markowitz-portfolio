@@ -39,3 +39,4 @@ Với số cụm tối ưu **$k = 4$**, các cổ phiếu VN30 được phân t�
 - Nhóm phòng thủ – biến động và $\beta$ thấp
 
 *(Kết quả gán nhãn cụm chi tiết cho 29 mã được xuất và đối chứng tại `outputs/tables/`.)*
+

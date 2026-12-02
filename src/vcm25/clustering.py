@@ -146,3 +146,4 @@ def project_pca(
     cols = [f"PC{i + 1}" for i in range(n_components)]
     pca_df = pd.DataFrame(coords, index=features.index, columns=cols)
     return pca_df, pca.explained_variance_ratio_
+

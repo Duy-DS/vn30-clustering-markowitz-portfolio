@@ -39,3 +39,4 @@ $$w_i = \frac{1}{N} = \frac{1}{29} \quad \forall i$$
 4. **Chỉ số Đánh giá & Đối chiếu:**
    - Annualized Return, Annualized Volatility, Sharpe Ratio, Max Drawdown (MDD), Downside Risk.
    - So sánh trực tiếp giữa **GMV Phòng thủ**, **Max Sharpe Tấn công**, **Equal-Weight ($1/N$)** và chỉ số thị trường **VN-Index / VN30-Index**.
+

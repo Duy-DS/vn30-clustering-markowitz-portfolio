@@ -131,3 +131,4 @@ def compute_dependence_matrices(
         columns=corr_matrix.columns,
     )
     return cov_matrix, corr_matrix, distance_matrix
+
