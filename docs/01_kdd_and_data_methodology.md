@@ -20,7 +20,7 @@
 
 ## 2. Quy trình Tiền xử lý Dữ liệu (`clean_ohlcv.csv`)
 
-Theo log kiểm định thực tế tại `vn30-ver1/reports/preprocess/preprocessing_report.json`:
+Theo quy trình tiền xử lý tại `src/vcm25/preprocessing.py` và log đối chứng `docs/reports/eda_after_preprocess_v1.md`:
 
 1. **Loại bỏ mã thiếu dữ liệu hệ thống (`SSB`):**
    - `SSB` không có đủ lịch sử giao dịch từ đầu năm 2020, gây khuyết nghiêm trọng ma trận lợi suất đồng bộ.

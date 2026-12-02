@@ -68,16 +68,16 @@ Phân cụm không giám sát trên không gian đặc trưng tài chính đa ch
 
 ### 4.1. Nguồn dữ liệu
 - **Dữ liệu cổ phiếu:** Giá lịch sử ngày (OHLCV đã điều chỉnh cổ tức và chia tách) thu thập qua thư viện `vnstock` và đối chiếu qua `yFinance`.
-- **Dữ liệu chỉ số chuẩn:** Dữ liệu ngày của `VNINDEX` và `VN30` lưu tại `Data_raw/VNIndex_VN30Index_data.csv` (2.952 quan sát × 7 thuộc tính).
+- **Dữ liệu chỉ số chuẩn:** Dữ liệu ngày của `VNINDEX` và `VN30` lưu tại `data/raw/VNIndex_VN30Index_data.csv` (2.952 quan sát × 7 thuộc tính).
 
 ### 4.2. Lược đồ dữ liệu (Data Schema)
-- **Tập dữ liệu thô (`Data_raw/vn30_stock_data.csv` & `vn30-ver1/data/raw/vn30_stock_data.csv`):**
+- **Tập dữ liệu thô (`data/raw/vn30_stock_data.csv`):**
   - Kích thước: **43.932 quan sát × 7 thuộc tính** (`time`, `open`, `high`, `low`, `close`, `volume`, `symbol`), bao phủ 30 mã VN30 trên 1.476 ngày giao dịch.
-- **Tập dữ liệu sạch sau tiền xử lý (`vn30-ver1/data/processed/clean_ohlcv.csv`):**
+- **Tập dữ liệu sạch sau tiền xử lý (`data/processed/clean_ohlcv.csv`):**
   - Kích thước: **41.644 quan sát × 29 mã × 1.436 ngày giao dịch** (`2020-01-02` đến `2025-11-28`), hoàn toàn cân bằng (mỗi ngày giao dịch có đủ 29 mã, `0` giá trị `NaN`).
 
 ### 4.3. Quy trình làm sạch & Chuẩn hóa (KDD Preprocessing Rules)
-Theo ghi nhận thực tế trong `vn30-ver1/notebooks/02_preprocess.ipynb` và `vn30-ver1/reports/preprocess/preprocessing_report.json`:
+Theo quy trình tiền xử lý tại `src/vcm25/preprocessing.py` và log đối chứng `docs/reports/eda_after_preprocess_v1.md`:
 1. **Loại bỏ mã thiếu dữ liệu hệ thống:** Loại bỏ **`SSB`** do không đủ độ phủ lịch sử từ đầu năm 2020, thu gọn rổ từ 30 xuống **29 mã**:
    `ACB, BCM, BID, CTG, DGC, FPT, GAS, GVR, HDB, HPG, LPB, MBB, MSN, MWG, PLX, SAB, SHB, SSI, STB, TCB, TPB, VCB, VHM, VIB, VIC, VJC, VNM, VPB, VRE`.
 2. **Kiểm tra trùng lặp & Vi phạm logic OHLC:** Kiểm tra trùng lặp theo cặp `(date, symbol)`; loại bỏ 2 dòng vi phạm quy tắc `low <= min(open, close)`.
@@ -101,7 +101,7 @@ flowchart LR
 ```
 
 ### 5.2. Đặc tả 5 Kịch bản Đặc trưng (Feature Scenarios F1–F5)
-Toàn bộ các tập đặc trưng được lưu trong `Data_prepared_VN30/` với **29 dòng** tương ứng 29 mã cổ phiếu:
+Toàn bộ các tập đặc trưng được lưu trong `data/features/` với **29 dòng** tương ứng 29 mã cổ phiếu:
 
 | Kịch bản | Tên tệp dữ liệu | Các cột đặc trưng thực tế | Mục tiêu phân tích |
 | :--- | :--- | :--- | :--- |
@@ -149,7 +149,7 @@ Với vector lợi suất kỳ vọng $\mu \in \mathbb{R}^N$ và ma trận hiệ
 
 ## 7. Công nghệ Sử dụng & Cấu trúc Mã nguồn (Tech Stack & Repository Structure)
 
-### 7.1. Thư viện & Công cụ (theo `vn30-ver1/pyproject.toml`)
+### 7.1. Thư viện & Công cụ (theo `pyproject.toml`)
 - **Ngôn ngữ & Môi trường:** Python `>=3.11,<3.12`, `jupyterlab>=4.0`, `ipykernel>=6.0`.
 - **Xử lý dữ liệu & Tính toán số:** `pandas>=2.0,<3.0`, `numpy>=1.24,<2.0`, `scipy>=1.10,<2.0`.
 - **Học máy & Tối ưu hóa lồi:** `scikit-learn>=1.3,<2.0` (K-Means, Hierarchical Clustering, StandardScaler, PCA, Silhouette), `cvxpy>=1.7.5` (giải bài toán Markowitz).
@@ -158,15 +158,14 @@ Với vector lợi suất kỳ vọng $\mu \in \mathbb{R}^N$ và ma trận hiệ
 - **Công cụ phát triển (`dev`):** `black>=23.0`, `ruff>=0.1.0`, `pytest>=7.4`.
 
 ### 7.2. Cấu trúc Thư mục Worktree Hiện tại
-- `docs/00_project_specification.md`: Tài liệu đặc tả dự án chuẩn hóa.
-- `Data_raw/`: Dữ liệu thô (`vn30_stock_data.csv`, `VNIndex_VN30Index_data.csv`, `vn100_stock_data_*.csv`).
-- `Data_prepared_VN30/`: 6 tệp đặc trưng đã chuẩn bị cho 5 kịch bản (`F1_RiskReturn_Features.csv`, `F2_Volatility_Beta_Features.csv`, `F3_Distance_Matrix_Features.csv`, `F3_KMean_Features.csv`, `F4_Technical_Features.csv`, `F5_Combined_Features.csv`).
-- `Charts/` & `*.ipynb` (ở thư mục gốc): Các notebook thử nghiệm ban đầu (`get_data_*.ipynb`, `EDA_VN30_*.ipynb`, `PreProcessing_VN30_*.ipynb`, `Clustering_1st..7th.ipynb`, `Optimize_proportions_1st.ipynb`).
-- `vn30-ver1/`: Không gian làm việc pipeline chuẩn hóa gồm:
-  - `pyproject.toml`, `uv.lock`, `FINAL_REPORT.md`
-  - `data/raw/` & `data/processed/` (`clean_ohlcv.csv`, `return_matrix_clean.csv`, `cov_matrix.csv`, `corr_matrix.csv`, `distance_matrix.csv`, `ticker_clusters*.csv`, `portfolio_weights_*.csv`)
-  - `notebooks/`: Chuỗi 9 notebook tuần tự từ `00_download_data.ipynb` đến `08_backtest_rolling_markowitz.ipynb`
-  - `reports/`: Báo cáo và biểu đồ phân tích (`eda/EDA_REPORT.md`, `eda_after_preprocess/EDA_AFTER_PREPROCESS_REPORT.md`, `preprocess/preprocessing_report.json`).
+- `configs/`: Các tệp cấu hình YAML (`data_config.yaml`, `clustering_scenarios.yaml`, `backtest_config.yaml`).
+- `data/`: Dữ liệu theo vòng đời KDD gồm `raw/` (`vn30_stock_data.csv`, `VNIndex_VN30Index_data.csv`, `archive_vn100/`), `processed/` (`clean_ohlcv.csv`, `return_matrix_clean.csv`, `cov_matrix.csv`, `corr_matrix.csv`, `distance_matrix.csv`), và `features/` (`F1`–`F5`).
+- `src/vcm25/`: Lõi thư viện Python chuẩn `src-layout` (`contracts.py`, `data_loader.py`, `preprocessing.py`, `features.py`, `clustering.py`, `optimization.py`, `backtesting.py`, `visualizer.py`).
+- `experiments/`: Các script điều phối thực nghiệm tái lập (`run_data_pipeline.py`, `run_clustering_benchmark.py`, `run_portfolio_backtest.py`).
+- `notebooks/`: 5 notebook chuẩn KDD (`01_data_collection_and_eda.ipynb` đến `05_rolling_out_of_sample_backtest.ipynb`).
+- `tests/`: Bộ kiểm thử tự động `pytest` (`tests/unit/`, `tests/integration/`).
+- `outputs/`: Kết quả thực nghiệm (`outputs/tables/`, `outputs/figures/`).
+- `docs/`: Tài liệu đặc tả (`00`–`03`), nhật ký (`dev-logs/`) và báo cáo (`reports/`).
 
 ---
 
