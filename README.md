@@ -256,6 +256,7 @@ Mở JupyterLab (`jupyter lab`) và chạy tuần tự từ `01_data_collection_
 ## Tài liệu Chuyên sâu & Ghi nhận Đóng góp (Documentation Map & Credits)
 
 ### Bản đồ Tài liệu (`docs/`)
+- [docs/KNOWLEDGE_MAP.md](docs/KNOWLEDGE_MAP.md): **Bản đồ Tri thức & Kiến trúc Sống động** (Sơ đồ Mermaid tương tác toàn repo, lộ trình đọc theo vai trò & ma trận liên kết chéo).
 - [docs/00_project_specification.md](docs/00_project_specification.md): Tài liệu đặc tả khởi đầu dự án (*Project Charter*).
 - [docs/01_kdd_and_data_methodology.md](docs/01_kdd_and_data_methodology.md): Đặc tả dữ liệu 43.932 quan sát, quy tắc loại `SSB` & giả định *Survivorship Bias*.
 - [docs/02_feature_and_clustering_spec.md](docs/02_feature_and_clustering_spec.md): Đặc tả 5 kịch bản `F1`–`F5` và phân tích 4 cụm trên `F5`.
