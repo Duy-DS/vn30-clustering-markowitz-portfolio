@@ -1,0 +1,62 @@
+project: VCM25
+universe:
+  index_name: VN30
+  exchange: HOSE
+  start_date: "2020-01-01"
+  end_date: "2025-11-30"
+  excluded_tickers:
+    - SSB
+  active_tickers:
+    - ACB
+    - BCM
+    - BID
+    - CTG
+    - DGC
+    - FPT
+    - GAS
+    - GVR
+    - HDB
+    - HPG
+    - LPB
+    - MBB
+    - MSN
+    - MWG
+    - PLX
+    - SAB
+    - SHB
+    - SSI
+    - STB
+    - TCB
+    - TPB
+    - VCB
+    - VHM
+    - VIB
+    - VIC
+    - VJC
+    - VNM
+    - VPB
+    - VRE
+
+sources:
+  primary: vnstock
+  secondary: yfinance
+  benchmarks:
+    - VNINDEX
+    - VN30
+
+preprocessing:
+  return_type: log
+  trading_days_per_year: 252
+  handle_missing: ffill_bfill
+  drop_incomplete_days: true
+  outlier_policy: flag_only
+
+paths:
+  raw_stock_data: data/raw/vn30_stock_data.csv
+  raw_index_data: data/raw/VNIndex_VN30Index_data.csv
+  processed_ohlcv: data/processed/clean_ohlcv.csv
+  return_matrix: data/processed/return_matrix_clean.csv
+  cov_matrix: data/processed/cov_matrix.csv
+  corr_matrix: data/processed/corr_matrix.csv
+  distance_matrix: data/processed/distance_matrix.csv
+

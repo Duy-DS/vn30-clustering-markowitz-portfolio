@@ -1,0 +1,59 @@
+project: VCM25
+random_state: 42
+scaler: StandardScaler
+optimal_scenario: F5
+optimal_k: 4
+
+algorithms:
+  kmeans:
+    n_clusters_range: [2, 3, 4, 5, 6, 7, 8, 9]
+    n_init: 10
+    random_state: 42
+  hierarchical:
+    linkage_method: ward
+    metric: euclidean
+    n_clusters: 4
+
+scenarios:
+  F1:
+    name: Risk-Return Profile
+    file: data/features/F1_RiskReturn_Features.csv
+    id_column: symbol
+    features:
+      - Ann_Return
+      - Ann_Volatility
+      - Sharpe_Ratio
+      - Max_Drawdown
+      - Downside_Risk
+  F2:
+    name: Systematic Risk Focus
+    file: data/features/F2_Volatility_Beta_Features.csv
+    id_column: Symbol
+    features:
+      - Volatility
+      - Beta
+  F3:
+    name: Correlation Structure
+    kmeans_file: data/features/F3_KMean_Features.csv
+    distance_file: data/features/F3_Distance_Matrix_Features.csv
+    id_column: symbol
+  F4:
+    name: Technical Behavior
+    file: data/features/F4_Technical_Features.csv
+    id_column: Symbol
+    features:
+      - Trend_Bias
+      - RSI
+      - BB_Width
+      - Norm_ATR
+  F5:
+    name: Hybrid Approach
+    file: data/features/F5_Combined_Features.csv
+    id_column: Symbol
+    features:
+      - Return
+      - Volatility
+      - Beta
+      - Avg_Correlation
+    optimal_k: 4
+
